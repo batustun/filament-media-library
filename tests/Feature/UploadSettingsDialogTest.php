@@ -113,5 +113,5 @@ it('denies settings when permissions are off unless the host supplies an authori
 
     expect(Authorize::settings())->toBeTrue();
 
-    settingsPicker()->call('saveSettings')->assertHasNoErrors();
+    settingsPicker()->call('openSettings')->call('saveSettings')->assertHasNoErrors();
 });
