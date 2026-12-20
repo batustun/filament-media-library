@@ -180,7 +180,7 @@
             @endif
         @endforeach
 
-        @if ($this->canMedia('manage'))
+        @if ($this->canEditSettings())
             <x-filament::icon-button
                 icon="heroicon-m-cog-6-tooth"
                 color="gray"

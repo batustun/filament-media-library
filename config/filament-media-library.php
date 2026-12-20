@@ -279,6 +279,9 @@ return [
         'strip_metadata' => true,
         'skip_under_kb' => 0,
         'max_pixels' => 80_000_000,
+        // callable($user): bool. Who may edit this policy from the library window.
+        // Null = only holders of media.manage, and only when permissions are on.
+        'authorize' => null,
     ],
 
     /*

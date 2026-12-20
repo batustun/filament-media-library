@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Batustun\FilamentMediaLibrary\Filament\Pages\MediaLibrary;
 use Batustun\FilamentMediaLibrary\Livewire\MediaPicker;
+use Batustun\FilamentMediaLibrary\Support\Authorize;
 use Batustun\FilamentMediaLibrary\Support\UploadOptimizerSettings;
 use Batustun\FilamentMediaLibrary\Tests\Fixtures\PermissionedUser;
 use Illuminate\Support\Facades\Auth;
@@ -100,4 +101,17 @@ it('refuses every settings call from someone who cannot manage, even with the bu
     }
 
     expect(UploadOptimizerSettings::all()['quality'])->toBe(90);
+});
+
+it('denies settings when permissions are off unless the host supplies an authorize callback', function () {
+    config()->set('filament-media-library.permissions.enabled', false);
+    Auth::setUser(new PermissionedUser(['id' => 9]));
+
+    expect(Authorize::settings())->toBeFalse();
+
+    config()->set('filament-media-library.upload_optimizer.authorize', fn ($u) => $u->id === 9);
+
+    expect(Authorize::settings())->toBeTrue();
+
+    settingsPicker()->call('saveSettings')->assertHasNoErrors();
 });

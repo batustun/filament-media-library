@@ -30,9 +30,14 @@ trait ManagesUploadSettings
     /** @var array<string, mixed> */
     public array $optimizerSettings = [];
 
+    public function canEditSettings(): bool
+    {
+        return Authorize::settings();
+    }
+
     public function openSettings(): void
     {
-        Authorize::ensure('manage');
+        Authorize::ensureSettings();
 
         $this->loadOptimizerSettings();
         $this->resetValidation();
@@ -47,7 +52,7 @@ trait ManagesUploadSettings
 
     public function saveSettings(): void
     {
-        Authorize::ensure('manage');
+        Authorize::ensureSettings();
 
         $rules = [
             'optimizerSettings.enabled' => ['boolean'],
@@ -72,7 +77,7 @@ trait ManagesUploadSettings
 
     public function resetSettings(): void
     {
-        Authorize::ensure('manage');
+        Authorize::ensureSettings();
 
         UploadOptimizerSettings::reset();
         $this->loadOptimizerSettings();

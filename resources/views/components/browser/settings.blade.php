@@ -8,7 +8,7 @@
     value is a wire:model on $optimizerSettings; the component validates and
     authorises it again on save.
 --}}
-@if ($settingsOpen && $this->canMedia('manage'))
+@if ($settingsOpen && $this->canEditSettings())
     <div class="fml-modal fml-modal--settings" wire:key="fml-settings" wire:keydown.escape.window="closeSettings">
         <div class="fml-modal__window fml-settings" role="dialog" aria-modal="true" aria-labelledby="fml-settings-title">
             <div class="fml-modal__body">

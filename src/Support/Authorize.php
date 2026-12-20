@@ -129,4 +129,33 @@ final class Authorize
     {
         self::$reported = [];
     }
+
+    /**
+     * Editing the install-wide optimiser policy. Stricter than 'manage': with
+     * permissions off it denies unless the host app supplies a callable at
+     * `upload_optimizer.authorize`, so "no permission system" never means
+     * "every tenant may rewrite the shared policy".
+     */
+    public static function settings(?Authenticatable $user = null): bool
+    {
+        $user ??= Auth::user();
+        $callback = config('filament-media-library.upload_optimizer.authorize');
+
+        if (is_callable($callback)) {
+            try {
+                return $user !== null && (bool) $callback($user);
+            } catch (Throwable) {
+                return false;
+            }
+        }
+
+        return MediaLibraryConfig::permissionsEnabled() && self::check('manage', $user);
+    }
+
+    public static function ensureSettings(?Authenticatable $user = null): void
+    {
+        if (! self::settings($user)) {
+            abort(403, __('filament-media-library::filament-media-library.messages.forbidden'));
+        }
+    }
 }
