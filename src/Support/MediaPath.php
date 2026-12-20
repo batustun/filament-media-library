@@ -67,6 +67,15 @@ final class MediaPath
             .($extension !== '' ? '.'.$extension : '');
     }
 
+    /** The same file name under a different extension (`hero-1.jpg` → `hero-1.webp`). */
+    public static function withExtension(string $filename, string $extension): string
+    {
+        $extension = ltrim($extension, '.');
+        $base = pathinfo($filename, PATHINFO_FILENAME);
+
+        return $base !== '' ? $base.($extension !== '' ? '.'.$extension : '') : $filename;
+    }
+
     /** A sensible extension when the client sent a file without one. */
     public static function guessExtensionFromMime(?string $mime): string
     {

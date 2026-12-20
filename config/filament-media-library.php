@@ -243,6 +243,46 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Upload Optimizer
+    |--------------------------------------------------------------------------
+    |
+    | Optimises an image BEFORE it is stored, so an oversized original never
+    | reaches the disk or the CDN. Off by default so upgrading changes nothing;
+    | turn it on here, with MEDIA_LIBRARY_UPLOAD_OPTIMIZER=true, or from the
+    | Settings button in the library window (a value saved there is kept in the
+    | database and wins over this file).
+    |
+    | What it does, in order: applies the EXIF orientation, downscales when the
+    | longest edge exceeds `max_edge` (never upscales), then re-encodes.
+    |
+    |   format "webp"      JPEG and WebP sources become lossy WebP at `quality`;
+    |                      PNG sources become LOSSLESS WebP, so graphics, logos
+    |                      and screenshots are never degraded.
+    |   format "original"  every source keeps its format (JPEG at `quality`,
+    |                      PNG recompressed losslessly, WebP at `quality`).
+    |
+    | `strip_metadata` drops EXIF, including GPS: the re-encode is kept even
+    | when it is not smaller. Otherwise the optimised file is kept only when
+    | it is smaller or the image was resized/rotated.
+    |
+    | Never touched: SVG, GIF, animated PNG/WebP, formats GD cannot decode, and
+    | files under `skip_under_kb` (0 = no minimum). A file too large to decode
+    | safely (`max_pixels`) or any decode/encode failure falls back to the
+    | original bytes, so an upload is never lost to the optimiser.
+    |
+    */
+    'upload_optimizer' => [
+        'enabled' => env('MEDIA_LIBRARY_UPLOAD_OPTIMIZER', false),
+        'max_edge' => 2000,
+        'quality' => 90,
+        'format' => 'webp',
+        'strip_metadata' => true,
+        'skip_under_kb' => 0,
+        'max_pixels' => 80_000_000,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Multi-tenancy
     |--------------------------------------------------------------------------
     |
@@ -473,6 +513,7 @@ return [
         'morph' => 'media_library_attachables',
         'tags' => 'media_library_tags',
         'taggables' => 'media_library_taggables',
+        'settings' => 'media_library_settings',
     ],
 
     /*

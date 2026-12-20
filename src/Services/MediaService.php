@@ -28,7 +28,10 @@ use Throwable;
  */
 class MediaService
 {
-    public function __construct(private readonly MediaWriter $writer) {}
+    public function __construct(
+        private readonly MediaWriter $writer,
+        private readonly UploadOptimizer $optimizer,
+    ) {}
 
     public function defaultDisk(): string
     {
@@ -102,27 +105,49 @@ class MediaService
 
         UploadGuard::assertAcceptable($file);
 
-        $path = $this->writer->write($disk, $directory, $filename, $file, $mimeType);
+        // The hash and EXIF describe what the user uploaded, so they are read
+        // from the original even when an optimised copy is what gets stored:
+        // duplicate detection must still recognise the same upload next time.
+        $hash = $this->hashFor($file);
+        $meta = $this->readExif($file, $mimeType);
 
-        [$width, $height] = FileInspector::readImageDimensions($file, $mimeType);
+        $optimized = $this->optimizer->optimize($file, $mimeType);
 
-        $media = Media::create([
-            'disk' => $disk,
-            'directory' => $directory !== '' ? $directory : null,
-            'path' => $path,
-            'url' => MediaLibraryConfig::persistUrl() ? $this->resolveUrl($disk, $path) : null,
-            'name' => $filename,
-            'title' => null,
-            'mime_type' => $mimeType,
-            'kind' => MimeKindResolver::fromMime($mimeType, $filename)->value,
-            'size' => $this->writtenSize($file, $disk, $path, $this->writer->rewrites($mimeType, $filename)),
-            'width' => $width,
-            'height' => $height,
-            'duration' => null,
-            'hash' => $this->hashFor($file),
-            'meta' => $this->readExif($file, $mimeType),
-            'uploaded_by' => $userId ?? Auth::id(),
-        ]);
+        try {
+            if ($optimized !== null) {
+                $file = $optimized->file;
+                $mimeType = $optimized->mimeType;
+                $filename = MediaPath::withExtension($filename, $optimized->extension);
+
+                // Stripping metadata is the point of the optimiser; the row
+                // must not keep describing a camera the file no longer names.
+                $meta = [];
+            }
+
+            $path = $this->writer->write($disk, $directory, $filename, $file, $mimeType);
+
+            [$width, $height] = FileInspector::readImageDimensions($file, $mimeType);
+
+            $media = Media::create([
+                'disk' => $disk,
+                'directory' => $directory !== '' ? $directory : null,
+                'path' => $path,
+                'url' => MediaLibraryConfig::persistUrl() ? $this->resolveUrl($disk, $path) : null,
+                'name' => $filename,
+                'title' => null,
+                'mime_type' => $mimeType,
+                'kind' => MimeKindResolver::fromMime($mimeType, $filename)->value,
+                'size' => $this->writtenSize($file, $disk, $path, $this->writer->rewrites($mimeType, $filename)),
+                'width' => $width,
+                'height' => $height,
+                'duration' => null,
+                'hash' => $hash,
+                'meta' => $meta,
+                'uploaded_by' => $userId ?? Auth::id(),
+            ]);
+        } finally {
+            $optimized?->cleanup();
+        }
 
         $this->dispatchConversions($media);
 

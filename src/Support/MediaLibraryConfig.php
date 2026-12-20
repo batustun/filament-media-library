@@ -460,6 +460,7 @@ final class MediaLibraryConfig
             'morph' => 'media_library_attachables',
             'tags' => 'media_library_tags',
             'taggables' => 'media_library_taggables',
+            'settings' => 'media_library_settings',
         ];
 
         return (string) self::get('tables.'.$key, $defaults[$key] ?? $key);

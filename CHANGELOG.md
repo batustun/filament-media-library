@@ -7,6 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-20
+
+### Added
+- **Upload optimizer.** An image is resized and re-encoded BEFORE it is stored,
+  so an oversized original never reaches the disk or the CDN. The existing
+  `optimizer` setting only rewrites URLs for a resizing CDN at read time and
+  never touched the stored file; this one does.
+
+  It applies the EXIF orientation, downscales when the longest edge exceeds
+  `max_edge` (never upscales), then re-encodes. JPEG and WebP sources become
+  lossy WebP at the configured quality; **PNG sources become lossless WebP**,
+  so logos, screenshots and graphics are never degraded. `format: original`
+  keeps every source in its own format. `strip_metadata` drops EXIF including
+  GPS. SVG, GIF, animated PNG/WebP and formats GD cannot decode are never
+  touched, and any refusal or failure (too many pixels to decode safely,
+  decode/encode error, result not smaller) stores the original, so an upload
+  is never lost to the optimiser. Duplicate detection still hashes the
+  original upload.
+
+  Off by default (`upload_optimizer.enabled`, or
+  `MEDIA_LIBRARY_UPLOAD_OPTIMIZER=true`), so upgrading changes nothing.
+- **Settings button in the library window.** Anyone with the `manage`
+  permission gets a cog in the toolbar of both the library page and the picker
+  modal, opening a dialog for the optimiser (enable, maximum size, quality,
+  format, metadata, minimum size, restore defaults). No extra page and no
+  sidebar entry. Values are saved in the new `media_library_settings` table
+  (`tables.settings`) and win over the config file; every action authorises
+  itself, not just the button. Reading the settings never throws, so an
+  application that has not run the migration yet keeps using the config file.
+- `MediaPath::withExtension()`; translations for the new strings in all ten
+  languages.
+
+### Notes
+- Run `php artisan migrate` for the settings table.
+- `replace()` (and therefore the in-browser image editor) still overwrites the
+  bytes in place and is not optimised: it keeps the item's path and URL stable.
+
 ## [1.9.7] - 2026-10-16
 
 ### Fixed

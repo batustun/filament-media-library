@@ -67,6 +67,7 @@
     @include('filament-media-library::components.browser.context-menu')
 
     @include('filament-media-library::components.browser.dialogs', ['folders' => $folders])
+    @include('filament-media-library::components.browser.settings')
 
     {{-- Modals for any actions the host application registered. --}}
     <x-filament-actions::modals />

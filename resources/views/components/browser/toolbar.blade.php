@@ -180,6 +180,17 @@
             @endif
         @endforeach
 
+        @if ($this->canMedia('manage'))
+            <x-filament::icon-button
+                icon="heroicon-m-cog-6-tooth"
+                color="gray"
+                size="sm"
+                wire:click="openSettings"
+                :label="__($t.'.actions.settings')"
+                :tooltip="__($t.'.actions.settings')"
+            />
+        @endif
+
         <x-filament::icon-button
             icon="heroicon-m-arrow-path"
             color="gray"

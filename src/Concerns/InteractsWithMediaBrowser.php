@@ -7,6 +7,7 @@ namespace Batustun\FilamentMediaLibrary\Concerns;
 use Batustun\FilamentMediaLibrary\Concerns\Browser\BrowsesMediaFolders;
 use Batustun\FilamentMediaLibrary\Concerns\Browser\FiltersMedia;
 use Batustun\FilamentMediaLibrary\Concerns\Browser\InteractsWithMediaSources;
+use Batustun\FilamentMediaLibrary\Concerns\Browser\ManagesUploadSettings;
 use Batustun\FilamentMediaLibrary\Concerns\Browser\MutatesMedia;
 use Batustun\FilamentMediaLibrary\Concerns\Browser\SelectsMedia;
 use Batustun\FilamentMediaLibrary\Support\MediaLibraryConfig;
@@ -16,7 +17,7 @@ use Livewire\WithPagination;
 /**
  * The media browser, shared by the full-page library and the modal picker.
  *
- * Composed from five concerns so each one stays readable on its own:
+ * Composed from six concerns so each one stays readable on its own:
  *
  *   InteractsWithMediaSources  which disk or provider is being browsed
  *   BrowsesMediaFolders        the folder tree, derived from the directory column
@@ -29,6 +30,7 @@ trait InteractsWithMediaBrowser
     use BrowsesMediaFolders;
     use FiltersMedia;
     use InteractsWithMediaSources;
+    use ManagesUploadSettings;
     use MutatesMedia;
     use SelectsMedia;
     use WithFileUploads;

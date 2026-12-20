@@ -67,5 +67,6 @@
         @include('filament-media-library::components.browser.context-menu')
 
         @include('filament-media-library::components.browser.dialogs', ['folders' => $folders])
+    @include('filament-media-library::components.browser.settings')
     </div>
 </x-filament-panels::page>

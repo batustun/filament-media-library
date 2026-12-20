@@ -1270,3 +1270,53 @@
     margin-block: 0.25rem;
     background-color: var(--fml-border);
 }
+
+/* ---------------------------------------------------------------- settings */
+
+/* The settings dialog is a wider variant of the generic modal and scrolls its
+   own body, so a short viewport never pushes the Save button off screen. */
+.fml-settings {
+    max-inline-size: 34rem;
+    max-block-size: calc(100dvh - 2rem);
+}
+
+.fml-settings .fml-modal__body {
+    overflow-y: auto;
+}
+
+.fml-settings__grid,
+.fml-settings__fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+}
+
+.fml-settings__grid {
+    margin-block-start: 0.5rem;
+}
+
+.fml-settings__fields--off {
+    opacity: 0.5;
+}
+
+.fml-settings__row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    cursor: pointer;
+}
+
+.fml-settings__row > span {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    font-size: 0.875rem;
+}
+
+.fml-settings__footer {
+    align-items: center;
+}
+
+.fml-settings__spacer {
+    flex: 1;
+}

@@ -27,6 +27,9 @@ upload, organise, search and reuse every asset in your panel.
   the page class entirely.
 - **Attaches itself.** Every existing `FileUpload` in every panel gains a
   "Choose from Library" button on install — no form to rewrite.
+- **Upload optimizer.** Optional: resizes and re-encodes images before they
+  are stored (lossless for PNG), with every setting editable from a cog in the
+  library window. See [Upload optimizer](#upload-optimizer).
 - **10 languages** included.
 
 ---
@@ -754,3 +757,28 @@ See [CHANGELOG.md](CHANGELOG.md). Maintainer notes live in [RELEASING.md](RELEAS
 ## License
 
 [MIT](LICENSE) © Batuhan Üstün
+
+---
+
+## Upload optimizer
+
+Turn it on in `config/filament-media-library.php`, with
+`MEDIA_LIBRARY_UPLOAD_OPTIMIZER=true`, or from the **cog** in the library window
+(visible with the `manage` permission). A value saved in the window lives in the
+`media_library_settings` table and wins over the config file; "Restore defaults"
+deletes it again.
+
+```php
+'upload_optimizer' => [
+    'enabled' => env('MEDIA_LIBRARY_UPLOAD_OPTIMIZER', false),
+    'max_edge' => 2000,        // longest side in px; smaller images are never enlarged
+    'quality' => 90,           // lossy sources; visually lossless for photographs
+    'format' => 'webp',        // 'webp' or 'original'
+    'strip_metadata' => true,  // drop EXIF incl. GPS
+    'skip_under_kb' => 0,      // 0 = optimise everything
+    'max_pixels' => 80_000_000 // refuse to decode anything larger (memory safety)
+],
+```
+
+PNG is never lossy-encoded. SVG, GIF and animated images are left alone, and if
+anything goes wrong the original is stored.
