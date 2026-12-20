@@ -44,6 +44,22 @@ final class Authorize
 
     public static function check(string $ability, ?Authenticatable $user = null): bool
     {
+        // Host-supplied gate, consulted for EVERY entry point (page, picker,
+        // upload routes) and able to veto regardless of the permission system.
+        $gate = config('filament-media-library.permissions.gate');
+
+        if (is_callable($gate)) {
+            $subject = $user ?? Auth::user();
+
+            try {
+                if ($subject === null || ! $gate($ability, $subject)) {
+                    return false;
+                }
+            } catch (Throwable) {
+                return false;
+            }
+        }
+
         if (! MediaLibraryConfig::permissionsEnabled()) {
             return true;
         }

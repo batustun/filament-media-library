@@ -115,3 +115,14 @@ it('denies settings when permissions are off unless the host supplies an authori
 
     settingsPicker()->call('openSettings')->call('saveSettings')->assertHasNoErrors();
 });
+
+it('lets a host gate veto every ability, permissions on or off', function () {
+    config()->set('filament-media-library.permissions.enabled', false);
+    Auth::setUser(new PermissionedUser(['id' => 3]));
+
+    expect(Authorize::check('view'))->toBeTrue();
+
+    config()->set('filament-media-library.permissions.gate', fn (string $ability, $u) => false);
+
+    expect(Authorize::check('view'))->toBeFalse();
+});

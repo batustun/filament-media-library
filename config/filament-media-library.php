@@ -457,6 +457,9 @@ return [
         'upload' => 'media.upload',
         'delete' => 'media.delete',
         'manage' => 'media.manage',
+        // callable(string \$ability, \$user): bool. A veto applied on every entry
+        // point before the permission check. Null = no extra gate.
+        'gate' => null,
     ],
 
     /*
