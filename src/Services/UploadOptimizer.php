@@ -122,12 +122,12 @@ class UploadOptimizer
         $optimizedBytes = (int) filesize($temp);
 
         // Keep the result only when it earns its place: it is smaller, or the
-        // caller wants metadata gone and this file carries some (privacy beats
-        // size). A resize that came out larger means the original was already
+        // caller wants metadata gone (privacy beats size; detecting metadata by
+        // scanning bytes is unreliable, so a re-encode is always kept then). A resize that came out larger means the original was already
         // tightly compressed; the original wins untouched.
         $keep = $optimizedBytes > 0 && (
             $optimizedBytes < $originalBytes
-            || ($settings['strip_metadata'] && $this->carriesMetadata($path, $mime))
+            || $settings['strip_metadata']
         );
 
         if (! $keep) {
@@ -281,17 +281,6 @@ class UploadOptimizer
             'image/png' => str_contains($head, 'acTL'),
             default => false,
         };
-    }
-
-    private function carriesMetadata(string $path, string $mime): bool
-    {
-        if ($mime === 'image/png') {
-            return false;
-        }
-
-        $head = (string) file_get_contents($path, false, null, 0, 65536);
-
-        return str_contains($head, "Exif\0\0") || str_contains($head, 'EXIF') || str_contains($head, 'XMP');
     }
 
     /** Decoding allocates a bitmap many times the file's size; refuse what would not fit. */

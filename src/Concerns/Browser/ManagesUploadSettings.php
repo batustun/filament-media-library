@@ -15,6 +15,11 @@ use Filament\Notifications\Notification;
  * Every entry point authorises on its own. A Livewire method is a public HTTP
  * endpoint, so hiding the button is a courtesy, not the access control.
  *
+ * The policy is install-wide on purpose (one optimiser for every panel and
+ * tenant). With `permissions.enabled` on, only holders of `media.manage` can
+ * change it; with it off, anyone who can open the library can, so enable
+ * permissions wherever tenants must not share that control.
+ *
  * @method array<string, mixed> validate(array<string, mixed> $rules = null)
  * @method void resetValidation()
  */
